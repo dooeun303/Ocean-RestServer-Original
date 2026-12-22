@@ -44,7 +44,7 @@ app.use('/api/equipment', equipmentRouter);          // GET /:id, GET /:id/senso
 app.use('/api/rtc', agoraRouter);                    // Agora 토큰
 app.use('/api/alarms', alarmRouter);                 // GET /            (목록)
 app.use('/api/alarms', alarmTriggerRouter);          // POST / · DELETE /active · GET /trigger-status
-app.use('/api/sensor-sim', sensorSimRouter);         // POST / 시작 · DELETE / 정지 · GET / 상태 (테스트용 센서값)
+app.use('/api/sensor-sim', sensorSimRouter);         // POST / 시작 · DELETE / 정지 · GET / 상태 (테스트용 센서값, 시연 전용)
 app.use('/api/maintenances', maintenanceRouter);
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use('/api/files', fileRouter);
@@ -64,11 +64,11 @@ startListening(handleAlarm);
 // faster-whisper STT 서비스(stt_service.py)를 함께 자동 실행 (없으면 조용히 건너뜀)
 startSttService();
 
-// 테스트용 센서값 생성기도 함께 시작 - 실제 계측값이 들어오는 환경에선 .env에 SENSOR_SIM=off
-if ((process.env.SENSOR_SIM || 'on').toLowerCase() !== 'off') {
+// 테스트용 센서값 생성기는 문서에 없는 기능이라 기본으로 켜지 않는다. 시연 때만 .env에 SENSOR_SIM=on
+if ((process.env.SENSOR_SIM || 'off').trim().toLowerCase() === 'on') {
     sensorSimRouter.start().catch(err => console.error('[SENSOR-SIM] 자동 시작 실패:', err.message));
 } else {
-    console.log('[SENSOR-SIM] SENSOR_SIM=off - 자동 시작 안 함');
+    console.log('[SENSOR-SIM] 자동 시작 안 함 (시연 때만 .env에 SENSOR_SIM=on)');
 }
 
 server.listen(3000, () => {
