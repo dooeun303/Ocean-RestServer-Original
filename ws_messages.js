@@ -1,5 +1,5 @@
 // WebSocket 메시지 타입 목록 - 서버·AR·MR이 주고받는 { type: ... } 값은 전부 여기서 고른다.
-// Unity 쪽 같은 목록: AR Assets/Scripts/Core/Net/WsMessageType.cs, MR Assets/00Desalination/Scripts/Core/Net/WsMessageType.cs
+// Unity 쪽 같은 목록: AR Assets/Scripts/Core/Net/WsMessageType.cs, MR Assets/Desalination/Scripts/Core/Net/WsMessageType.cs
 // 타입을 추가·변경할 때는 세 곳을 같이 고친다.
 const MSG = {
     // 화상통화
@@ -17,14 +17,10 @@ const MSG = {
     MAINTENANCE_COMPLETE: 'maintenance_complete',  // AR→MR 작업 결과 저장 완료
     FILE_SHARE:           'file_share',            // MR(또는 서버)→AR 파일 공유 { file_id, file_url }
 
-    // 통화 중 실시간 지시(MR→AR)
-    DRAW_START:           'draw_start',            // { strokeId, drawColor, drawWidth }
-    DRAW_POINT:           'draw_point',            // { strokeId, drawX, drawY } 0..1 정규화
-    DRAW_END:             'draw_end',              // { strokeId }
+    // 통화 중 3D 모델 조작(MR→AR). 작업지시 그림은 실시간 전송이 아니라 이미지로 보낸다(FILE_SHARE).
     MODEL_VIEW:           'model_view',            // 3D 모델 창 열림/닫힘 { modelViewOpen, modelUrl }
     MODEL_ROTATE:         'model_rotate',          // { rotX, rotY, rotZ, rotW }
     MODEL_POINT:          'model_point',           // { pointing, partName, pointX..Z, normX..Z }
-    MODEL_EXPLODE:        'model_explode',         // { exploded }
 
     // 고장예지 알람(서버→MR/AR, notify.js)
     ALARM:                'ALARM',
@@ -39,13 +35,9 @@ const RELAY = {
     [MSG.CALL_END]:             { to: 'OTHER', log: m => `통화 종료 channelName=${m.channelName}` },
     [MSG.GUIDE_STEP_CONTROL]:   { to: 'MR',    log: m => `작업가이드 단계 ${m.stepIndex}/${m.stepCount}` },
     [MSG.MAINTENANCE_COMPLETE]: { to: 'MR',    log: () => '작업 완료' },
-    [MSG.DRAW_START]:           { to: 'AR' },
-    [MSG.DRAW_POINT]:           { to: 'AR' },
-    [MSG.DRAW_END]:             { to: 'AR' },
     [MSG.MODEL_ROTATE]:         { to: 'AR' },
     [MSG.MODEL_POINT]:          { to: 'AR' },
     [MSG.MODEL_VIEW]:           { to: 'AR' },
-    [MSG.MODEL_EXPLODE]:        { to: 'AR' },
 };
 
 module.exports = { MSG, RELAY };
