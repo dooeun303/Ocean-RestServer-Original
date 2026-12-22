@@ -35,7 +35,7 @@
 | GET | `/api/maintenances` | 정비 이력 목록 | `?status=scheduled\|in_progress\|completed\|cancelled` |
 | GET | `/api/maintenances/:id` | 정비 상세 | — |
 | POST | `/api/maintenances` | 정비 등록 | body: `equipment_id`, `work_type`, `scheduled_at` (필수), `description`, `ar_user_id`, `manual_id` |
-| PATCH | `/api/maintenances/:id` | 상태/결과 저장 | body: `status`, `result`, `ai_summary`(선택) |
+| PATCH | `/api/maintenances/:id` | 상태/결과 저장 | body: `status` (필수), `result`(결과 이름, 예: 조치완료), `result_category_id`(결과 분류, `RESP10` 코드 RSLT01~05), `ai_summary` |
 
 ## Manuals — 매뉴얼
 

@@ -3,7 +3,7 @@ const router = express.Router();
 const { pool } = require('./db');
 
 // 전체 유지보수 이력 조회
-const LIST_QUERY = 'SELECT m.id, m.equipment_id, m.work_type, m.description, m.result, m.ai_summary, m.status, m.scheduled_at, m.completed_at, m.ar_user_id, t.user_nm AS ar_user_name,' +
+const LIST_QUERY = 'SELECT m.id, m.equipment_id, m.work_type, m.description, m.result, m.result_category_id, rc.code_nm AS result_category_name, m.ai_summary, m.status, m.scheduled_at, m.completed_at, m.ar_user_id, t.user_nm AS ar_user_name,' +
     'e.name AS equipment_name, e.mr_space_id, ' +
     'mn.title AS manual_title, mn.category AS manual_category, mn.content_url, ' +
     'a.id AS alarm_id, a.alarm_code, a.severity, a.description AS alarm_desc, a.triggered_at' +
@@ -17,10 +17,11 @@ const LIST_QUERY = 'SELECT m.id, m.equipment_id, m.work_type, m.description, m.r
     '   WHERE equipment_id = m.equipment_id AND is_active = true' +
     '   ORDER BY triggered_at DESC LIMIT 1' +
     ' ) a ON true' +
+    ' LEFT JOIN system_code rc ON rc.code = m.result_category_id' +
     ' ORDER BY m.scheduled_at ASC';
 
 // 상태로 유지보수 이력 조회
-const LIST_BY_STATUS_QUERY = 'SELECT m.id, m.equipment_id, m.work_type, m.description, m.result, m.ai_summary, m.status, m.scheduled_at, m.completed_at, m.ar_user_id, t.user_nm AS ar_user_name,' +
+const LIST_BY_STATUS_QUERY = 'SELECT m.id, m.equipment_id, m.work_type, m.description, m.result, m.result_category_id, rc.code_nm AS result_category_name, m.ai_summary, m.status, m.scheduled_at, m.completed_at, m.ar_user_id, t.user_nm AS ar_user_name,' +
     'e.name AS equipment_name, e.mr_space_id, ' +
     'mn.title AS manual_title, mn.category AS manual_category, mn.content_url, ' +
     'a.id AS alarm_id, a.alarm_code, a.severity, a.description AS alarm_desc, a.triggered_at' +
@@ -34,11 +35,12 @@ const LIST_BY_STATUS_QUERY = 'SELECT m.id, m.equipment_id, m.work_type, m.descri
     '   WHERE equipment_id = m.equipment_id AND is_active = true' +
     '   ORDER BY triggered_at DESC LIMIT 1' +
     ' ) a ON true' +
+    ' LEFT JOIN system_code rc ON rc.code = m.result_category_id' +
     ' WHERE m.status = $1' +
     ' ORDER BY m.scheduled_at ASC';
 
 // 유지보수 이력 상세 정보 쿼리
-const DETAIL_QUERY = 'SELECT m.id, m.work_type, m.description, m.result, m.ai_summary, m.status,' +
+const DETAIL_QUERY = 'SELECT m.id, m.work_type, m.description, m.result, m.result_category_id, rc.code_nm AS result_category_name, m.ai_summary, m.status,' +
     ' m.scheduled_at, m.completed_at, m.ar_user_id, t.user_nm AS ar_user_name,' +
     ' e.id AS equipment_id, e.name AS equipment_name, e.mr_space_id,' +
     ' mn.id AS manual_id, mn.title AS manual_title,' +
@@ -50,22 +52,20 @@ const DETAIL_QUERY = 'SELECT m.id, m.work_type, m.description, m.result, m.ai_su
     ' LEFT JOIN user_info t ON t.user_id = m.ar_user_id' +
     ' LEFT JOIN manual mn ON mn.id = m.manual_id' +
     ' LEFT JOIN alarm a ON a.equipment_id = m.equipment_id AND a.is_active = true' +
+    ' LEFT JOIN system_code rc ON rc.code = m.result_category_id' +
     ' WHERE m.id = $1' +
     ' LIMIT 1';
 
 // 유지보수 이력 업데이트 쿼리
-// ai_summary 컬럼이 있으면 같이 저장하고, 없는 DB(42703)면 자동으로 아래 축약 쿼리로 폴백한다.
-// status는 enum 타입이라 CASE 비교($n = 'completed')는 별도 text 파라미터로 넘긴다(status 값을 두 번 전달).
-const UPDATE_QUERY_WITH_SUMMARY = 'UPDATE maintenance ' +
-    'SET status = $1, result = $2, ai_summary = $3, ' +
-    'completed_at = CASE WHEN $4 = \'completed\' THEN NOW() ELSE completed_at END ' +
-    'WHERE id = $5 ' +
-    'RETURNING *';
+// status 값을 $1과 $5로 두 번 넘긴다(CASE 비교에 같은 파라미터를 쓰면 PostgreSQL이 타입을 정하지 못한다).
 const UPDATE_QUERY = 'UPDATE maintenance ' +
-    'SET status = $1, result = $2, ' +
-    'completed_at = CASE WHEN $3 = \'completed\' THEN NOW() ELSE completed_at END ' +
-    'WHERE id = $4 ' +
+    'SET status = $1, result = $2, result_category_id = $3, ai_summary = $4, ' +
+    'completed_at = CASE WHEN $5 = \'completed\' THEN NOW() ELSE completed_at END ' +
+    'WHERE id = $6 ' +
     'RETURNING *';
+
+// 결과 분류 코드 확인 쿼리 (공통코드 RESP10: 정상/조치완료/부품교체/경과관찰/추가정비필요)
+const RESULT_CATEGORY_QUERY = 'SELECT 1 FROM system_code WHERE code = $1 AND group_cd = \'RESP10\'';
 
 
 // 1. GET /api/maintenance?status=scheduled (상태별 조회) 또는 GET /api/maintenance (전체 조회)
@@ -84,6 +84,8 @@ router.get('/', async (req, res) => {
                 work_type:    row.work_type,
                 description:  row.description,
                 result:       row.result,
+                result_category_id:   row.result_category_id,
+                result_category_name: row.result_category_name,
                 ai_summary:   row.ai_summary,
                 status:       row.status,
                 scheduled_at: row.scheduled_at,
@@ -138,6 +140,8 @@ router.get('/:id', async (req, res) => {
                 work_type:     row.work_type,
                 description:   row.description,
                 result:        row.result,
+                result_category_id:   row.result_category_id,
+                result_category_name: row.result_category_name,
                 ai_summary:    row.ai_summary,
                 status:        row.status,
                 scheduled_at:  row.scheduled_at,
@@ -174,28 +178,26 @@ router.get('/:id', async (req, res) => {
 
 
 // 5. PATCH /api/maintenance/:id (상태/결과 업데이트)
-//    body: { status, result?, ai_summary? }  - status='completed' 이면 completed_at = NOW()
+//    body: { status, result?(결과 이름), result_category_id?(RSLT01~05), ai_summary? }
+//    status='completed' 이면 completed_at = NOW()
 router.patch('/:id', async (req, res) => {
     const { id } = req.params;
-    const { status, result, ai_summary } = req.body;
+    const { status, result, result_category_id, ai_summary } = req.body;
 
     if (!status) {
         return res.status(400).json({ success: false, message: 'status 값 필요' });
     }
 
     try {
-        let rows;
-        try {
-            ({ rows } = await pool.query(UPDATE_QUERY_WITH_SUMMARY,
-                [status, result || null, ai_summary || null, status, id]));
-        } catch (e) {
-            if (e.code === '42703') { // ai_summary 컬럼 없음 → 요약 없이 저장
-                console.warn('[MAINTENANCE] ai_summary 컬럼 없음 - 요약 제외하고 저장');
-                ({ rows } = await pool.query(UPDATE_QUERY, [status, result || null, status, id]));
-            } else {
-                throw e;
+        if (result_category_id) {
+            const category = await pool.query(RESULT_CATEGORY_QUERY, [result_category_id]);
+            if (category.rows.length === 0) {
+                return res.status(400).json({ success: false, message: 'result_category_id 값이 올바르지 않습니다.' });
             }
         }
+
+        const { rows } = await pool.query(UPDATE_QUERY,
+            [status, result || null, result_category_id || null, ai_summary || null, status, id]);
 
         if (rows.length === 0) {
             return res.status(404).json({ success: false, message: '해당 유지보수를 찾을 수 없음' });
