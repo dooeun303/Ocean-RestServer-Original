@@ -113,7 +113,7 @@
 
 - 서버 → 클라: `ALARM` (알람 푸시)
 - AR ↔ MR 릴레이: `support_call_request`, `call_request/response/end`, `file_share`, `guide_step_control`,
-  `draw_start/point/end`, `model_rotate/point/view/explode`, `maintenance_complete`
+  `model_rotate/point/view`, `maintenance_complete`
 
 ---
 

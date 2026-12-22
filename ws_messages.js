@@ -18,13 +18,9 @@ const MSG = {
     FILE_SHARE:           'file_share',            // MR(또는 서버)→AR 파일 공유 { file_id, file_url }
 
     // 통화 중 실시간 지시(MR→AR)
-    DRAW_START:           'draw_start',            // { strokeId, drawColor, drawWidth }
-    DRAW_POINT:           'draw_point',            // { strokeId, drawX, drawY } 0..1 정규화
-    DRAW_END:             'draw_end',              // { strokeId }
     MODEL_VIEW:           'model_view',            // 3D 모델 창 열림/닫힘 { modelViewOpen, modelUrl }
     MODEL_ROTATE:         'model_rotate',          // { rotX, rotY, rotZ, rotW }
     MODEL_POINT:          'model_point',           // { pointing, partName, pointX..Z, normX..Z }
-    MODEL_EXPLODE:        'model_explode',         // { exploded }
 
     // 고장예지 알람(서버→MR/AR, notify.js)
     ALARM:                'ALARM',
@@ -39,13 +35,9 @@ const RELAY = {
     [MSG.CALL_END]:             { to: 'OTHER', log: m => `통화 종료 channelName=${m.channelName}` },
     [MSG.GUIDE_STEP_CONTROL]:   { to: 'MR',    log: m => `작업가이드 단계 ${m.stepIndex}/${m.stepCount}` },
     [MSG.MAINTENANCE_COMPLETE]: { to: 'MR',    log: () => '작업 완료' },
-    [MSG.DRAW_START]:           { to: 'AR' },
-    [MSG.DRAW_POINT]:           { to: 'AR' },
-    [MSG.DRAW_END]:             { to: 'AR' },
     [MSG.MODEL_ROTATE]:         { to: 'AR' },
     [MSG.MODEL_POINT]:          { to: 'AR' },
     [MSG.MODEL_VIEW]:           { to: 'AR' },
-    [MSG.MODEL_EXPLODE]:        { to: 'AR' },
 };
 
 module.exports = { MSG, RELAY };
