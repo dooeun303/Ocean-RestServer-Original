@@ -227,4 +227,37 @@ router.patch('/:id', async (req, res) => {
 });
 
 
+// POST /api/maintenances (유지보수 작업 등록, API 목록 #10)
+//   body: { equipment_id, work_type, scheduled_at, description?, ar_user_id?, manual_id?, alarm_id? }
+router.post('/', async (req, res) => {
+    const { equipment_id, work_type, description, scheduled_at, ar_user_id, manual_id, alarm_id } = req.body || {};
+
+    if (!equipment_id || !work_type || !scheduled_at) {
+        return res.status(400).json({
+            success: false,
+            message: 'equipment_id, work_type, scheduled_at 은 필수입니다.',
+        });
+    }
+
+    try {
+        const { rows } = await pool.query(
+            `INSERT INTO maintenance
+                (equipment_id, manual_id, alarm_id, work_type, description, scheduled_at, ar_user_id, status)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, 'scheduled')
+             RETURNING *`,
+            [equipment_id, manual_id || null, alarm_id || null, work_type, description || null,
+                scheduled_at, ar_user_id || null]
+        );
+        return res.status(201).json({ success: true, data: rows[0] });
+    } catch (err) {
+        console.error('[MAINTENANCE] 등록 오류:', err.message);
+        // 22P02: uuid 형식 오류, 23503: 없는 설비·매뉴얼·사용자
+        if (err.code === '22P02' || err.code === '23503') {
+            return res.status(400).json({ success: false, message: '설비·매뉴얼·사용자 값을 확인하세요.' });
+        }
+        return res.status(500).json({ success: false, message: '서버 오류' });
+    }
+});
+
+
 module.exports = router;
