@@ -42,8 +42,8 @@ app.use((req, res, next) => {
 app.use('/api/auth', authRouter);                    // POST /qr-login · POST /logout · GET /me
 app.use('/api/equipment', equipmentRouter);          // GET /:id, GET /:id/sensors
 app.use('/api/rtc', agoraRouter);                    // Agora 토큰
-app.use('/api/alarms', alarmRouter);                 // GET /            (목록)
-app.use('/api/alarms', alarmTriggerRouter);          // POST / · DELETE /active · GET /trigger-status
+app.use('/api/alarms', alarmRouter);                 // GET / (목록) · GET /:id (상세) · PATCH /:id/acknowledge (확인) · PATCH /:id/resolve (처리)
+app.use('/api/alarms', alarmTriggerRouter);          // POST / · DELETE /active
 app.use('/api/sensor-sim', sensorSimRouter);         // POST / 시작 · DELETE / 정지 · GET / 상태 (테스트용 센서값)
 app.use('/api/maintenances', maintenanceRouter);
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));

@@ -21,10 +21,12 @@
 
 | Method | Path | 설명 | 파라미터 |
 |---|---|---|---|
-| GET | `/api/alarms` | 알람 목록 | `?active=true` → 활성만 |
+| GET | `/api/alarms` | 알람 목록 (`is_read` 포함) | `?active=true` → 활성만, `?platform=MR\|AR\|monitoring` → 읽음 여부 기준(기본 MR) |
+| GET | `/api/alarms/:id` | 알람 상세 + 이력 `history[]` (`event_type`, `created_at`, `handled_by`), 같은 설비·같은 알람 발생 시각 `occurrences[]` | `?platform=` |
+| PATCH | `/api/alarms/:id/acknowledge` | 확인 — 알림 읽음(`notification.is_read`), `alarm_log`에 `acknowledged` | body: `platform`, `handled_by` |
+| PATCH | `/api/alarms/:id/resolve` | 처리 — 알람 비활성(`alarm.is_active=false`), 알림 읽음, `alarm_log`에 `resolved` | body: `platform`, `handled_by` |
 | POST | `/api/alarms` | 알람 주기 발생 시작 (20초 간격, 랜덤 설비) | — |
 | DELETE | `/api/alarms/active` | 알람 주기 발생 정지 | — |
-| GET | `/api/alarms/trigger-status` | 주기 발생 상태 (`running`, `interval_sec`) | — |
 
 알람 INSERT 시 DB 트리거가 `notification` 3행 생성 + `pg_notify('new_alarm')` → 서버가 WebSocket 으로 `type:"ALARM"` 푸시.
 
@@ -125,7 +127,6 @@
 | `/api/alarm` | `/api/alarms` |
 | `/api/alarm/trigger/start` (POST) | `/api/alarms` (POST) |
 | `/api/alarm/trigger/stop` (POST) | `/api/alarms/active` (DELETE) |
-| `/api/alarm/trigger/status` | `/api/alarms/trigger-status` |
 | `/api/maintenance*` | `/api/maintenances*` |
 | `/api/maintenance/result-categories` | `/api/codes?group=RESP10` |
 | `/api/manual*` | `/api/manuals*` |
