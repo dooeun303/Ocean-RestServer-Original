@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { pool } =require('./db');
 
-// 같은 /api/alarms 주소를 trigger_alarm.js도 쓴다. id 모양(UUID)이 아니면 그쪽으로 넘긴다.
+// id 모양(UUID)이 아니면 처리하지 않고 넘긴다(404).
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const onlyAlarmId = (req, res, next) => UUID.test(req.params.id) ? next() : next('route');
 

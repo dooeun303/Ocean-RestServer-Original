@@ -22,11 +22,9 @@ const LIST_QUERY =
      LEFT JOIN user_info t ON t.user_id = vc.initiator_id
      WHERE vc.receiver_platform = 'MR'`;
 
-// 2026-08-26: "이미 끝난 지원요청 말고 새로 수신된 지원요청이 1페이지에 떠야 해" - started_at은
-// 수락(accept)돼야만 채워져서, 정렬 기준으로 쓰면 아직 응답 안 한(ringing) 새 요청이 NULL이라
-// 맨 뒤로 밀려버렸다(started_at이 있는 지나간 통화들이 먼저 나옴). id는 gen_random_uuid()라
-// 생성 순서와 무관해서 대체할 수도 없다 - 생성 시각을 담는 created_at 컬럼을 추가하고, 상태
-// 우선순위(대기중 > 진행중 > 종료/거절) 다음에 최신순으로 정렬한다.
+// 아직 응답하지 않은 새 요청이 목록 맨 앞에 오도록 상태 우선순위(대기중 > 진행중 > 종료/거절) 다음에
+// created_at 최신순으로 정렬한다. started_at은 수락(accept)돼야 채워져서 대기 중인 요청이 맨 뒤로 밀리고,
+// id는 gen_random_uuid()라 생성 순서와 무관해서 정렬 기준으로 쓸 수 없다.
 const ORDER_BY =
     `ORDER BY
         CASE vc.status

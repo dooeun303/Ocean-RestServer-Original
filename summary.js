@@ -16,7 +16,6 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage });
 
-console.log('[SUMMARY] API KEY:', process.env.OPENAI_API_KEY?.slice(0, 10));
 
 // =============================================
 // POST /api/summary

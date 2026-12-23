@@ -42,7 +42,7 @@ ON CONFLICT (user_id) DO NOTHING;
 
 -- 2. 작업 스텝 -------------------------------------------------------
 -- 2-1. 펌프 P-101 베어링 마모 점검 매뉴얼 (9dec81a9…) - 3스텝
--- 2026-10-20: 시연 영상용으로 공구 없이 눈/귀/손으로 확인하는 3단계로 줄임(예전 6단계는 분해·측정 포함).
+-- 공구 없이 눈/귀/손으로 확인하는 3단계.
 DELETE FROM ttt.manual_step
  WHERE manual_id = '9dec81a9-60dc-4736-abc9-6f7700d7e880' AND step_no > 3;
 INSERT INTO ttt.manual_step (manual_id, step_no, title, description) VALUES
@@ -56,8 +56,7 @@ ON CONFLICT (manual_id, step_no) DO UPDATE
     SET title = EXCLUDED.title, description = EXCLUDED.description;
 
 -- 2-2. 펌프 P-101 정기 점검 매뉴얼 (f1e14556…) - 3스텝
--- 2026-10-22: 시연 촬영 현장(소화전 주펌프)에 맞게 외관 → 상단 밸브 → 제어반 정지 버튼 3단계.
--- 3단계는 작업자가 어떤 버튼인지 몰라 원격지원을 요청하고, MR이 드로잉으로 제어반 2행 1열(FP1 OFF)을 짚어주는 장면용.
+-- 외관 → 상단 밸브 → 제어반 정지 버튼 3단계. 정지 버튼은 제어반 2행 1열(FP1 OFF).
 DELETE FROM ttt.manual_step
  WHERE manual_id = 'f1e14556-3148-4214-80a6-5294ace22d57' AND step_no > 3;
 INSERT INTO ttt.manual_step (manual_id, step_no, title, description) VALUES
@@ -72,7 +71,7 @@ ON CONFLICT (manual_id, step_no) DO UPDATE
 
 
 -- 3. 유지보수 작업 (정기 점검 매뉴얼 연결) ----------------------------
--- 2026-10-21: 작업유형(정기점검)에 맞게 베어링 마모 점검 매뉴얼 → 정기 점검 매뉴얼로 변경.
+-- 작업유형(정기점검)에 맞는 정기 점검 매뉴얼을 연결한다.
 INSERT INTO ttt.maintenance
     (id, equipment_id, manual_id, work_type, technician_id, description, status, scheduled_at)
 VALUES

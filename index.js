@@ -12,7 +12,6 @@ const { handleAlarm } = require('./notify');
 const { initWebSocket } = require('./ws');
 const equipmentRouter = require('./equipment');
 const agoraRouter = require('./agora');                 // 아고라 통신 라우터
-const alarmTriggerRouter = require('./trigger_alarm'); // MR 알람 트리거 라우터
 const alarmRouter = require('./alarm'); // MR 알람 전체 조회 라우터
 const maintenanceRouter = require('./maintenance'); // 유지보수 이력 라우터
 const fileRouter = require('./files'); // MR - AR 파일 전송(정보공유) 라우터
@@ -43,7 +42,6 @@ app.use('/api/auth', authRouter);                    // POST /qr-login · POST /
 app.use('/api/equipment', equipmentRouter);          // GET /:id, GET /:id/sensors
 app.use('/api/rtc', agoraRouter);                    // Agora 토큰
 app.use('/api/alarms', alarmRouter);                 // GET / (목록) · GET /:id (상세) · PATCH /:id/acknowledge (확인) · PATCH /:id/resolve (처리)
-app.use('/api/alarms', alarmTriggerRouter);          // POST / · DELETE /active
 app.use('/api/sensor-sim', sensorSimRouter);         // POST / 시작 · DELETE / 정지 · GET / 상태 (테스트용 센서값)
 app.use('/api/maintenances', maintenanceRouter);
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
@@ -64,7 +62,7 @@ startListening(handleAlarm);
 // faster-whisper STT 서비스(stt_service.py)를 함께 자동 실행 (없으면 조용히 건너뜀)
 startSttService();
 
-// 테스트용 센서값 생성기 - 기본은 꺼짐. 시연 때만 .env에 SENSOR_SIM=on (또는 POST /api/sensor-sim 으로 시작)
+// 테스트용 센서값 생성기 - 기본은 꺼짐. 필요할 때만 .env에 SENSOR_SIM=on (또는 POST /api/sensor-sim 으로 시작)
 if ((process.env.SENSOR_SIM || 'off').toLowerCase() === 'on') {
     sensorSimRouter.start().catch(err => console.error('[SENSOR-SIM] 자동 시작 실패:', err.message));
 } else {
