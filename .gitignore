@@ -3,5 +3,5 @@
 __pycache__/
 *.pyc
 
-# 원격지원 통화 녹화 mp4 (support_call.js) - 수백 MB라 커밋 대상 아님
+# 예전 녹화 기능(2026-12-23 삭제)이 남긴 mp4 - 수백 MB라 커밋 대상 아님
 uploads/recordings/
