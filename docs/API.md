@@ -99,7 +99,6 @@
 |---|---|---|---|
 | POST | `/api/ai/transcribe` | 오디오 → 텍스트 (faster-whisper, :8900 프록시) | multipart `file` |
 | POST | `/api/ai/summarize` | 텍스트 → 요약 (Ollama, :11434) | JSON `{ text, jobTitle? }` |
-| POST | `/api/ai/voice-summary` | 오디오 → 전사 + 요약 (OpenAI Whisper + GPT) | multipart `audio`, `{ maintenance_id? }` |
 
 ## RTC — Agora
 
@@ -131,6 +130,5 @@
 | `/api/support-calls/result-options` | `/api/codes?group=RESP11` |
 | `/api/stt` | `/api/ai/transcribe` |
 | `/api/summarize` | `/api/ai/summarize` |
-| `/api/summary` | `/api/ai/voice-summary` |
 
 변경 없음: `/api/support-calls/:id/(accept\|reject\|end\|result)`, `/api/files/*`, `/api/inspections/today`, `/api/inspections/:id`, `/api/ar/device/:uuid`

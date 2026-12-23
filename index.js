@@ -15,7 +15,6 @@ const agoraRouter = require('./agora');                 // 아고라 통신 라�
 const alarmRouter = require('./alarm'); // MR 알람 전체 조회 라우터
 const maintenanceRouter = require('./maintenance'); // 유지보수 이력 라우터
 const fileRouter = require('./files'); // MR - AR 파일 전송(정보공유) 라우터
-const summaryRouter = require('./summary'); // 화상통화 요약 라우터
 const sttRouter = require('./stt'); // 음성 전사(STT) 프록시 라우터 → 내부 faster-whisper(8900)
 const { startSttService } = require('./stt_autostart'); // faster-whisper 서비스 자동 실행
 const summarizeRouter = require('./summarize'); // STT 원문 → 로컬 LLM(Ollama) 요약
@@ -49,7 +48,6 @@ app.use('/api/files', fileRouter);
 app.use('/api/manuals', manualRouter);
 app.use('/api/support-calls', supportCallRouter);
 app.use('/api/codes', codeRouter);                   // GET /?group=RESP10
-app.use('/api/ai/voice-summary', summaryRouter);     // 오디오 → 전사+요약 (OpenAI)
 app.use('/api/ai/transcribe', sttRouter);            // 오디오 → 전사 (faster-whisper)
 app.use('/api/ai/summarize', summarizeRouter);       // 텍스트 → 요약 (Ollama)
 
